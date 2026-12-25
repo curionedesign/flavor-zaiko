@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex">
 <title>フレーバー在庫</title>
 <style>
-:root{color-scheme:dark;--bg:#231a3d;--s1:#33275a;--s2:#4a3a7c;--line:#57468c;--tx:#fffaff;--mut:#d6c9f2;--ac:#ffb8da;--acd:#4a1238;--low:#ffd873;--out:#ffa294;
+:root{color-scheme:dark;--bg:#231a3d;--s1:#33275a;--s2:#4a3a7c;--line:#57468c;--tx:#fffaff;--mut:#d6c9f2;--ac:#ffb8da;--acd:#4a1238;--low:#ff9c9c;--out:#ff9c9c;--good:#a5f0c8;
 --serif:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi Maru","Zen Maru Gothic",sans-serif;--nav:calc(66px + env(safe-area-inset-bottom))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -100,8 +100,12 @@ svg.ch{display:block;width:100%;height:auto;overflow:visible}
 .puff{position:fixed;z-index:15;width:26px;height:26px;margin:-13px;border-radius:50%;border:7px solid rgba(255,240,252,.85);pointer-events:none;animation:puff .85s ease-out forwards}
 .puff.b{border-width:4px;animation-delay:.12s;opacity:0}
 @keyframes puff{0%{transform:scale(.4);opacity:.95}100%{transform:translateY(-74px) scale(2.5,1.7);opacity:0}}
-.cloud{position:relative;margin:14px 0 18px;color:#3a2466}.cloud svg{display:block;width:100%;height:auto}
-.cloud .in{position:absolute;left:0;right:0;top:27%;text-align:center}.cloud .in span{display:block;font-size:14px;font-weight:600;color:#5d4491}.cloud strong{font-size:clamp(46px,15vw,72px);line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}.cloud small{font-size:18px;font-weight:600}
+.hero{position:relative;margin:10px 0 18px}.hero svg{display:block;width:100%;height:auto;overflow:visible}
+.hero .in{text-shadow:0 1px 8px #231a3d,0 0 3px #231a3d;position:absolute;right:0;top:4%;width:52%;text-align:center}.hero strong{font-size:clamp(44px,15.5vw,76px);line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}.hero strong.long{font-size:clamp(34px,11.5vw,58px)}.hero small{font-size:18px;font-weight:600}.hero .in span{display:block;font-size:14px;color:var(--mut)}
+.wisp{fill:none;stroke-linecap:round;stroke-dasharray:130 300;animation:wisp 7s linear infinite;opacity:0}.wisp.w2{animation-delay:-2s}.wisp.w3{animation-delay:-4s}
+@keyframes wisp{0%{stroke-dashoffset:130;opacity:0}20%{opacity:.7}70%{opacity:.45}100%{stroke-dashoffset:-190;opacity:0}}
+.tail{transform-box:fill-box;transform-origin:100% 100%;animation:tail 3.6s ease-in-out infinite}@keyframes tail{50%{transform:rotate(7deg)}}
+.item.is-low,.item.is-out{background:#5a1f45;box-shadow:inset 0 0 0 2px #e0567a}.item.is-ok .q{color:var(--good)}.item .q{transition:color .25s}.item{transition:background-color .25s,box-shadow .25s}
 .bob{animation:bob 5s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}
 .stats{gap:8px;border:0;background:none;border-radius:0;overflow:visible}.stats button{border-radius:18px}
 .row{border-bottom-color:var(--line)}.card,.item,.cnt{background:var(--s1);border:0;border-radius:20px}
@@ -109,12 +113,14 @@ svg.ch{display:block;width:100%;height:auto;overflow:visible}
 .item .pic{border-radius:14px}.btn{border-radius:24px}.step button.pm{border-radius:50%;width:50px;height:50px;font-weight:600;font-size:24px}
 .step button.pm[data-d="1"]{background:var(--ac);color:var(--acd)}.step button.pm[data-d="1"]:active{background:#fff}.step .q{width:54px;font-weight:700}
 .jump .chip{border-radius:22px;border:0;color:#3a2466;font-weight:600;background:var(--c,#e3d5ff)}.chip{border-width:2px;color:var(--tx)}
-.bh{align-items:center;font-size:19px}.bh:before{content:"";width:26px;height:16px;margin-right:9px;border-radius:9px;background:var(--c,#e3d5ff);box-shadow:-3px -4px 0 -3px var(--c,#e3d5ff),4px -5px 0 -2px var(--c,#e3d5ff);flex:none}.bh b{flex:1;font-weight:inherit}
+.bh{align-items:center;font-size:19px}.bh:before{content:"";width:14px;height:14px;margin-right:9px;border-radius:50%;background:var(--c,#e3d5ff);flex:none}.bh b{flex:1;font-weight:inherit}
 .track{height:10px;border-radius:5px;background:var(--bg)}.track i{border-radius:5px;background:var(--c,var(--ac))}
 .seg,.seg button,input,select,textarea{border-radius:16px}nav.tabs{border-top:0;border-radius:24px 24px 0 0;box-shadow:0 -4px 20px rgba(20,10,45,.5)}nav.tabs button{min-height:66px}
 nav.tabs button span{display:grid;place-items:center;width:46px;height:28px;border-radius:14px}nav.tabs [aria-current=page] span{background:var(--ac);color:var(--acd)}
 dialog{border-radius:28px 28px 0 0}#toast{border-radius:22px}
-@media(prefers-reduced-motion:reduce){#smoke i{animation:none;opacity:.7;bottom:0}.bob{animation:none}.puff{display:none}}
+@media(prefers-reduced-motion:reduce){#smoke i{animation:none;opacity:.7;bottom:0}.bob,.tail{animation:none}.wisp{animation:none;opacity:.5;stroke-dasharray:none}.puff{display:none}}
+.jump .chip[aria-pressed=true]{background:#fff;box-shadow:0 0 0 3px var(--ac) inset}
+select.chip{width:auto;min-height:44px;padding:0 30px 0 14px;font-size:14px;font-weight:600;background-color:var(--s2);border-color:var(--s2)}
 </style>
 </head>
 <body>
@@ -158,7 +164,7 @@ const pref={get(k){try{return localStorage.getItem('flv_'+k)}catch(e){return nul
 let A=null,lastUse=0; // A＝管理タブを開いている間だけ使う接続（保存しない）
 let sb,cfg,role=null,staffId=null,chan=null,live=false;
 const D={products:new Map(),brands:new Map(),staff:new Map(),orders:new Map(),settings:{low_threshold:5}};
-const V={tab:'home',q:'',filter:'all',brand:'L:b',sort:'brand',seg:'orders',hseg:'log',basis:'ordered',month:today().slice(0,7),busy:new Map(),count:false,counts:{},logs:[],logEnd:false,hq:'',aseg:'money',aq:''};
+const V={tab:'home',q:'',filter:'all',brand:'L:b',sort:'high',seg:'orders',hseg:'log',basis:'ordered',month:today().slice(0,7),busy:new Map(),count:false,counts:{},logs:[],logEnd:false,hq:'',aseg:'money',aq:''};
 
 /* ---- 起動と接続 ---- */
 function readCfg(){
@@ -226,8 +232,16 @@ function onChange(m){
 function putProduct(p){
   const o=D.products.get(p.id);if(o&&o.rev>p.rev)return;D.products.set(p.id,p);
   const el=$(`.item[data-id="${p.id}"]`);
-  if(V.tab==='stock'&&!V.count&&el&&o&&o.brand_id===p.brand_id&&o.name===p.name&&p.active){el.outerHTML=itemHTML(p);headTotals()}else later();
+  if(V.tab==='stock'&&!V.count&&el&&o&&o.brand_id===p.brand_id&&o.name===p.name&&p.active){el.outerHTML=itemHTML(p);headTotals();if(V.sort!=='brand'||V.filter!=='all')resort()}else later();
 }
+// 連打中に動くと押し間違えるので、最後の変更から少し待って並べ替える
+let rsT;
+function resort(){clearTimeout(rsT);rsT=setTimeout(()=>{
+  if(V.tab!=='stock'||V.count)return;if(V.busy.size)return resort();
+  const H=innerHeight,pos=()=>new Map($$('.item').map(e=>[e.dataset.id,e]).filter(([,e])=>{const t=e.getBoundingClientRect();return t.bottom>0&&t.top<H}).map(([k,e])=>[k,e.getBoundingClientRect().top]));
+  const o=pos(),y=scrollY;draw();window.scrollTo(0,y);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  for(const[k,t]of pos()){const d=(o.get(k)??t+40)-t;if(d)$(`.item[data-id="${k}"]`).animate([{transform:`translateY(${d}px)`,opacity:o.has(k)?1:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'})}
+},1500)}
 let drT;const later=()=>{clearTimeout(drT);drT=setTimeout(draw,120)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&role)refresh()});
 window.addEventListener('online',()=>role&&refresh());
@@ -309,8 +323,17 @@ function home(){
   const bs=new Map();ps.forEach(p=>bs.set(p.brand_id,(bs.get(p.brand_id)||0)+p.stock));
   const list=brandsSorted().filter(b=>bs.has(b.id)).sort((a,b)=>bs.get(b.id)-bs.get(a.id)),mx=Math.max(1,...bs.values()),shown=V.allBrands?list:list.slice(0,Math.max(8,list.filter(b=>bs.get(b.id)>0).length));
   lo.sort((a,b)=>a.stock-b.stock||bname(a).localeCompare(bname(b)));
-  const mouth=ou.length?'<path d="M161 130q9-8 18 0"/>':'<path d="M161 126q9 9 18 0"/>';
-  return `<div class="cloud"><svg viewBox="0 0 340 172" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#ffe6f3"/><stop offset="1" stop-color="#d9ccff"/></linearGradient></defs><g class="bob"><path fill="url(#cg)" d="M62 156C28 158 6 136 9 108 11 86 27 73 45 71 46 44 72 29 97 37 112 11 153 3 179 22 206 5 246 14 256 44 285 40 306 60 303 84 326 90 336 112 328 132 321 149 304 157 284 156Z"/><g fill="none" stroke="#3a2466" stroke-width="3.5" stroke-linecap="round">${mouth}</g><g fill="#3a2466"><circle cx="146" cy="120" r="4.5"/><circle cx="194" cy="120" r="4.5"/></g><g fill="#ff9cc8"><ellipse cx="130" cy="130" rx="9" ry="5.5"/><ellipse cx="210" cy="130" rx="9" ry="5.5"/></g></g></svg><div class="in bob"><strong>${sum.toLocaleString()}</strong> <small>個</small></div></div>
+  const eyes=ou.length?'<path d="M66 88l14 5M124 88l-14 5"/><path d="M73 100v1M117 100v1" stroke-width="7"/>':'<path d="M66 97q7-9 14 0M110 97q7-9 14 0"/>';
+  return `<div class="hero"><svg viewBox="0 0 340 204" role="img" aria-label="シーシャを吸うキツネ"><defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb8da"/><stop offset="1" stop-color="#9d7bff"/></linearGradient><filter id="bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter></defs>
+  <g filter="url(#bl)" stroke="#f3e6ff" stroke-width="13"><path class="wisp" d="M112 122C150 112 138 84 166 78S196 44 172 26 196-8 222 2"/><path class="wisp w2" d="M112 122C158 124 160 98 190 100S236 76 214 54 240 22 268 34" stroke="#ffd3ea"/><path class="wisp w3" d="M189 92C175 72 205 62 193 40S213 12 201-6" stroke="#d5e4ff" stroke-width="10"/></g>
+  <g class="tail"><path fill="#ff9a56" d="M66 192C24 198 4 168 10 138 13 122 24 114 34 112 30 134 44 146 56 154 68 162 74 178 66 192Z"/><path fill="#fff1e2" d="M10 138C13 122 24 114 34 112 32 122 34 131 39 138 30 136 19 139 11 148 9 145 9 141 10 138Z"/></g>
+  <path fill="#ff9a56" d="M66 124C52 152 52 178 60 194H130C138 178 138 152 124 124Z"/><ellipse cx="95" cy="158" rx="20" ry="28" fill="#fff1e2"/><g fill="#7a3a4c"><ellipse cx="78" cy="193" rx="14" ry="7"/><ellipse cx="112" cy="193" rx="14" ry="7"/></g>
+  <path fill="#ff9a56" d="M50 78L45 36C45 28 52 27 57 32L79 54C90 51 100 51 111 54L133 32C138 27 145 28 145 36L140 78C150 100 142 112 126 122 112 131 103 134 95 134S78 131 64 122C48 112 40 100 50 78Z"/>
+  <path fill="#7a3a4c" d="M54 45L57 66 70 58ZM136 45L133 66 120 58Z"/><path fill="#fff1e2" d="M45 97C60 88 76 96 84 106 90 112 100 112 106 106 114 96 130 88 145 97 143 109 135 116 126 122 112 131 103 134 95 134S78 131 64 122C55 116 47 109 45 97Z"/>
+  <g fill="none" stroke="#3a2036" stroke-width="3.6" stroke-linecap="round">${eyes}</g><g fill="#ff8fae" opacity=".8"><ellipse cx="60" cy="108" rx="8" ry="5"/><ellipse cx="130" cy="108" rx="8" ry="5"/></g><ellipse cx="95" cy="110" rx="6.5" ry="4.8" fill="#3a2036"/>
+  <path fill="none" stroke="#c9a9ff" stroke-width="5" stroke-linecap="round" d="M194 156C232 150 236 188 196 186 150 184 130 168 106 125"/><path stroke="#ffe3a6" stroke-width="7" stroke-linecap="round" d="M104 122l9 15"/><ellipse cx="118" cy="146" rx="10" ry="8" fill="#7a3a4c"/>
+  <path fill="#ffe3a6" d="M186 112h6v46h-6z"/><ellipse cx="189" cy="116" rx="17" ry="4" fill="#ffe3a6"/><path fill="#ffb8da" d="M178 98h22l-5 16h-12z"/><ellipse cx="189" cy="97" rx="10" ry="4" fill="#ff7a4f"/><path fill="url(#gl)" d="M181 154h16c0 12 18 16 18 30 0 7-4 12-10 12h-32c-6 0-10-5-10-12 0-14 18-18 18-30Z"/><path stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6" d="M172 180q2-6 7-9"/></svg>
+  <div class="in"><strong class="${sum>999?'long':''}">${sum.toLocaleString()}</strong> <small>個</small><span>いまの在庫</span></div></div>
   <div class="stats"><button data-a="gof" data-f="low"><span>${D.settings.low_threshold}個以下</span><b class="${lo.length?'low':''}">${lo.length}</b></button><button data-a="gof" data-f="out"><span>在庫切れ</span><b class="${ou.length?'out':''}">${ou.length}</b></button><button data-a="goo"><span>発注中</span><b>${oo}</b></button></div>
   ${arr?`<div class="acts"><button class="btn p w" data-a="goo">届いた商品 ${arr}件を在庫に加算する</button></div>`:''}
   <h2>在庫が少ない商品</h2>${lo.length?lo.slice(0,10).map(p=>`<button class="row" data-a="open" data-id="${p.id}"><span class="g t"><span class="mut sm">${esc(bname(p))}</span><br>${esc(p.name)}</span><span class="v ${state(p)}">${p.stock?'残り'+p.stock+'個':'在庫切れ'}</span></button>`).join('')+(lo.length>10?`<div class="acts"><button class="btn" data-a="gof" data-f="low">${lo.length}件すべて見る</button></div>`:''):'<p class="mut">いま少ない商品はありません。</p>'}
@@ -325,7 +348,7 @@ function tools(){
   const t=$('#tools');
   if(V.tab!=='stock'){t.innerHTML='';headH();return}
   t.innerHTML=`<div class="find"><input type="search" id="q" placeholder="商品名で探す" aria-label="商品名で探す" value="${esc(V.q)}"><select id="fb" aria-label="ブランドで絞り込み"></select></div>
-  <div class="chips">${FIL.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${V.filter===k}">${n}</button>`).join('')}<button class="chip" data-a="sort" aria-pressed="${V.sort==='low'}">少ない順</button><button class="chip" data-a="count" aria-pressed="${V.count}">棚卸し</button><button class="chip" data-a="csv">CSV出力</button></div><div class="chips jump" id="jump"></div>`;
+  <div class="chips"><select class="chip" id="so" aria-label="並び順">${[['high','多い順'],['low','少ない順'],['brand','ブランド順']].map(([k,n])=>`<option value="${k}" ${V.sort===k?'selected':''}>${n}</option>`).join('')}</select>${FIL.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${V.filter===k}">${n}</button>`).join('')}<button class="chip" data-a="count" aria-pressed="${V.count}">棚卸し</button><button class="chip" data-a="csv">CSV出力</button></div><div class="chips jump" id="jump"></div>`;
   headH();
 }
 function filtered(){
@@ -333,10 +356,13 @@ function filtered(){
   const f={have:p=>p.stock>0,low:p=>['low','out'].includes(state(p)),out:p=>state(p)==='out',need:needs,fav:p=>p.favorite}[V.filter];if(f)l=l.filter(f);
   return l;
 }
+const byName=(a,c)=>a.name.localeCompare(c.name,'ja');
+const byStock=(a,b)=>V.sort==='low'?b.counted-a.counted||a.stock-b.stock:b.stock-a.stock||b.counted-a.counted;
+const flat=l=>{const o=new Map(brandsSorted().map((b,i)=>[b.id,i]));return l.sort((a,b)=>byStock(a,b)||o.get(a.brand_id)-o.get(b.brand_id)||byName(a,b))};
 function groups(l){const m=new Map();l.forEach(p=>{m.has(p.brand_id)||m.set(p.brand_id,[]);m.get(p.brand_id).push(p)});return brandsSorted().filter(b=>m.has(b.id)).map(b=>[b,m.get(b.id).sort((a,c)=>a.name.localeCompare(c.name,'ja'))])}
 function chipsBrand(){
-  const g=groups(filtered()),j=$('#jump');if(!j)return;
-  const h=V.sort==='low'&&!V.count?'':g.map(([b])=>`<button class="chip" style="--c:${color(b.id)}" data-a="jump" data-id="${b.id}">${esc(b.name)}</button>`).join('');
+  const keep=V.brand,one=keep&&keep[0]!=='L';if(one)V.brand=leaf(D.brands.get(+keep)?.name);const g=groups(filtered());V.brand=keep;const j=$('#jump');if(!j)return;
+  const h=g.map(([b])=>`<button class="chip" style="--c:${color(b.id)}" data-a="jump" data-id="${b.id}" aria-pressed="${b.id==V.brand}">${esc(b.name)}</button>`).join('');
   if(j.innerHTML!==h)j.innerHTML=h;j.hidden=!h;
   const s=$('#fb'),o=LEAF.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'<option value="">全種類</option>'+LEAF.map(([k,n])=>`<optgroup label="${n}">${brandsSorted().filter(b=>leaf(b.name)===k).map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('')}</optgroup>`).join('');
   if(document.activeElement!==s){s.innerHTML=o;s.value=V.brand}
@@ -344,7 +370,7 @@ function chipsBrand(){
 }
 function itemHTML(p){
   const s=state(p),o=OO.get(p.id),img=https(p.image_url);
-  return `<div class="item" data-id="${p.id}">${img?`<img class="pic" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}
+  return `<div class="item is-${s}" data-id="${p.id}">${img?`<img class="pic" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}
   <button class="nm" data-a="open" data-id="${p.id}"><small>${esc(bname(p))}${p.size?' '+esc(p.size):''}${p.favorite?' ★':''}</small><b>${esc(p.name)}</b><small>${s==='low'?'<span class="low">在庫少 </span>':s==='out'?'<span class="out">在庫切れ </span>':s==='none'?'未入力 ':''}${o?`発注中 ${o}個`:''}</small></button>
   <div class="step"><button class="pm" data-d="-1" aria-label="${esc(p.name)}を1個減らす" ${p.stock<=0?'disabled':''}>−</button><button class="q ${s} ${p.stock>999?'long':''} ${V.busy.has(p.id)?'busy':''}" data-a="setq" data-id="${p.id}" aria-label="現在庫${p.stock}個。数を直接入力">${p.stock}</button><button class="pm" data-d="1" aria-label="${esc(p.name)}を1個増やす">＋</button></div></div>`;
 }
@@ -352,7 +378,7 @@ function stock(){
   if(V.count)return countView();
   const l=filtered();
   if(!l.length)return `<div class="empty">${D.products.size?'条件に合う商品がありません。':'まだ商品がありません。管理タブの「商品」から登録できます。'}</div>`;
-  if(V.sort==='low'){l.sort((a,b)=>b.counted-a.counted||a.stock-b.stock||bname(a).localeCompare(bname(b)));return l.map(itemHTML).join('')}
+  if(V.sort!=='brand')return flat(l).map(itemHTML).join('');
   return groups(l).map(([b,ps])=>`<section id="b${b.id}" style="--c:${color(b.id)}"><h2 class="bh"><b>${esc(b.name)}</b><span data-sum="${b.id}">合計${ps.reduce((a,p)=>a+p.stock,0)}個</span></h2>${ps.map(itemHTML).join('')}</section>`).join('');
 }
 function headTotals(){$$('[data-sum]').forEach(e=>{e.textContent='合計'+$$('.item',e.closest('section')).reduce((a,i)=>a+D.products.get(+i.dataset.id).stock,0)+'個'})}
@@ -540,8 +566,8 @@ document.addEventListener('click',e=>{
     close:()=>dlg.close(),lock:()=>{lock();draw()},moremoney:()=>{V.moneyN=(V.moneyN||30)+60;draw()},editmoney:()=>{const o=D.orders.get(id),p=D.products.get(o.product_id),x=V.money?.orders?.[id]||[null,0];sheet(esc(p.name),`<form data-f="money" data-id="${id}"><p class="mut">${esc(bname(p))}　${o.qty}個</p><div class="two"><label>1個の値段（円）<input name="price" inputmode="numeric" pattern="[0-9]*" value="${esc(x[0])}"></label><label>送料（円）<input name="ship" inputmode="numeric" pattern="[0-9]*" value="${esc(x[1])}"></label></div><div class="acts"><button class="btn p w">保存</button></div></form>`)},othermail:()=>screenLogin(true),who:()=>pickStaff(),pick:()=>{staffId=id;pref.set('staff',id);dlg.close();draw()},
     logout:async()=>{lock();role=null;if(chan)sb.removeChannel(chan);chan=null;live=false;await sb.auth.signOut({scope:'local'});dlg.close();screenLogin()},
     gof:()=>{V.filter=d.f;V.brand='L:b';V.q='';go('stock')},goo:()=>{V.seg='orders';go('order')},
-    gob:()=>{V.filter='all';V.q='';V.brand=leaf(D.brands.get(id)?.name);V.sort='brand';go('stock');scrollB(id)},allb:()=>{V.allBrands=true;draw()},
-    sort:()=>{V.sort=V.sort==='low'?'brand':'low';tools();draw()},count:()=>{V.count=!V.count;tools();window.scrollTo(0,0);draw()},csv,jump:()=>scrollB(id),savecount:()=>guard(b,saveCounts),
+    gob:()=>{V.filter='all';V.q='';V.brand=String(id);V.sort='high';go('stock')},allb:()=>{V.allBrands=true;draw()},
+    count:()=>{V.count=!V.count;tools();window.scrollTo(0,0);draw()},csv,jump:()=>{if(V.sort==='brand'&&!V.count){V.brand=leaf(D.brands.get(id)?.name);draw();return scrollB(id)}V.brand=String(id)===V.brand?leaf(D.brands.get(id)?.name):String(id);window.scrollTo(0,0);draw()},savecount:()=>guard(b,saveCounts),
     open:()=>openProduct(id),setq:()=>setQ(id),fav:()=>guard(b,async()=>{const p=D.products.get(id);await call('toggle_favorite',{p_product:id,p_on:!p.favorite});putProduct({...p,favorite:!p.favorite,rev:p.rev});openProduct(id)}),
     neworder:()=>orderForm(null,id||null),edito:()=>{const o=D.orders.get(id);orderForm(o,o.product_id)},moredone:()=>{V.doneN=(V.doneN||20)+40;draw()},
     choose:()=>{const f=$('[data-f=order]',dlg),v={q:f.qty.value};orderForm(null,id);$('[name=qty]',dlg).value=v.q},
@@ -572,6 +598,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='fb'){V.brand=t.value;t.blur();window.scrollTo(0,0);draw()}
+  if(t.id==='so'){V.sort=t.value;if(V.brand&&V.brand[0]!=='L'&&t.value==='brand')V.brand=leaf(D.brands.get(+V.brand)?.name);t.blur();window.scrollTo(0,0);draw()}
   if(t.id==='um'&&t.value){V.month=t.value;loadHist()}
   if(t.dataset.ost){const o=D.orders.get(+t.dataset.ost);if(!staffId){t.value=o.status;return pickStaff(true)}guard(null,async()=>{try{const r=await call('save_order',{p_id:o.id,p_product:o.product_id,p_qty:o.qty,p_ordered_on:o.ordered_on,p_supplier:o.supplier,p_status:t.value,p_eta:o.eta,p_note:o.note,p_staff:staffId});D.orders.set(r.id,r)}finally{t.blur();draw()}})}
 });
