@@ -159,7 +159,7 @@ const REASONS=['新規入荷','使用・開封','廃棄','棚卸し','その他'
 const SHEET_ID='1-E89LNpApqtqKJ3jjq7_7lkYUySRwyNRvCd3LDA7Hns';
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
-// 端末に覚えるのは「接続先」「操作者の選択」「メールアドレス」だけ（パスワードは保存しない）。在庫は一切保存しない
+// 端末に覚えるのは「接続先」「操作者の選択」「店舗共通用のメール」だけ（パスワードは保存しない）。在庫は一切保存しない
 const pref={get(k){try{return localStorage.getItem('flv_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('flv_'+k,v)}catch(e){}}};
 let keep=false,A=null,lastUse=0; // A＝管理タブを開いている間だけ使う接続（保存しない）
 let sb,cfg,role=null,staffId=null,chan=null,live=false;
@@ -191,7 +191,6 @@ async function boot(){
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&role&&!keep)setTimeout(()=>{lock();role=null;if(chan)sb.removeChannel(chan);chan=null;live=false;if(dlg.open)dlg.close();screenLogin();toast('ログインが切れました。パスワードを入れ直してください',true)},0)});
   const{data}=await sb.auth.getSession();
   if(!data.session)return screenLogin();
-  if(data.session.user?.email)pref.set('mail',data.session.user.email);
   start();
 }
 async function start(){
@@ -199,6 +198,8 @@ async function start(){
   if(r.error)return screenFail(r.error.message);
   if(!r.data)return screenFail('このログインには、まだ店舗の権限が付いていません。初期設定の手順4を確認してください。');
   role=r.data;
+  // 覚えるのは店舗共通用のメールだけ。管理者用は覚えず、画面にも出さない
+  if(role==='staff'){const{data}=await sb.auth.getSession();if(data.session?.user?.email)pref.set('shop',data.session.user.email)}
   try{await loadAll()}catch(e){return screenFail(e.message)}
   staffId=Number(pref.get('staff'))||null;if(!D.staff.get(staffId)?.active)staffId=null;
   subscribe();shell();
@@ -568,7 +569,7 @@ document.addEventListener('click',e=>{
   const A={
     close:()=>dlg.close(),chpw:()=>guard(b,async()=>{
       const l=(await callA('member_logins',{})).filter(x=>x.role===d.role);if(!l.length)throw new Error('アカウントが見つかりません');
-      sheet(d.role==='admin'?'管理者用のパスワード':'店舗共通用のパスワード',`<form data-f="chpw"><label>アカウント${l.length>1?`<select name="mail">${l.map(x=>`<option>${esc(x.email)}</option>`).join('')}</select>`:`<input name="mail" type="email" autocomplete="username" readonly value="${esc(l[0].email)}">`}</label><label>今のパスワード<input name="old" type="password" autocomplete="current-password" required></label><label>新しいパスワード（8文字以上）<input name="p1" type="password" autocomplete="new-password" minlength="8" required></label><label>もう一度<input name="p2" type="password" autocomplete="new-password" minlength="8" required></label><p class="mut sm">管理者用と店舗共通用は、別のパスワードにしてください。今のパスワードを忘れたときは、ここでは変えられません。</p><div class="acts"><button class="btn p w">変更する</button></div></form>`)}),lock:()=>{lock();draw()},moremoney:()=>{V.moneyN=(V.moneyN||30)+60;draw()},editmoney:()=>{const o=D.orders.get(id),p=D.products.get(o.product_id),x=V.money?.orders?.[id]||[null,0];sheet(esc(p.name),`<form data-f="money" data-id="${id}"><p class="mut">${esc(bname(p))}　${o.qty}個</p><div class="two"><label>1個の値段（円）<input name="price" inputmode="numeric" pattern="[0-9]*" value="${esc(x[0])}"></label><label>送料（円）<input name="ship" inputmode="numeric" pattern="[0-9]*" value="${esc(x[1])}"></label></div><div class="acts"><button class="btn p w">保存</button></div></form>`)},othermail:()=>screenLogin(true),who:()=>pickStaff(),pick:()=>{staffId=id;pref.set('staff',id);dlg.close();draw()},
+      sheet(d.role==='admin'?'管理者用のパスワード':'店舗共通用のパスワード',`<form data-f="chpw"><label ${l.length>1?'':'hidden'}>アカウント${l.length>1?`<select name="mail">${l.map(x=>`<option>${esc(x.email)}</option>`).join('')}</select>`:`<input name="mail" type="email" autocomplete="username" readonly value="${esc(l[0].email)}">`}</label><label>今のパスワード<input name="old" type="password" autocomplete="current-password" required></label><label>新しいパスワード（8文字以上）<input name="p1" type="password" autocomplete="new-password" minlength="8" required></label><label>もう一度<input name="p2" type="password" autocomplete="new-password" minlength="8" required></label><p class="mut sm">管理者用と店舗共通用は、別のパスワードにしてください。今のパスワードを忘れたときは、ここでは変えられません。</p><div class="acts"><button class="btn p w">変更する</button></div></form>`)}),lock:()=>{lock();draw()},moremoney:()=>{V.moneyN=(V.moneyN||30)+60;draw()},editmoney:()=>{const o=D.orders.get(id),p=D.products.get(o.product_id),x=V.money?.orders?.[id]||[null,0];sheet(esc(p.name),`<form data-f="money" data-id="${id}"><p class="mut">${esc(bname(p))}　${o.qty}個</p><div class="two"><label>1個の値段（円）<input name="price" inputmode="numeric" pattern="[0-9]*" value="${esc(x[0])}"></label><label>送料（円）<input name="ship" inputmode="numeric" pattern="[0-9]*" value="${esc(x[1])}"></label></div><div class="acts"><button class="btn p w">保存</button></div></form>`)},othermail:()=>screenLogin(true),who:()=>pickStaff(),pick:()=>{staffId=id;pref.set('staff',id);dlg.close();draw()},
     logout:async()=>{lock();role=null;if(chan)sb.removeChannel(chan);chan=null;live=false;await sb.auth.signOut({scope:'local'});dlg.close();screenLogin()},
     gof:()=>{V.filter=d.f;V.brand='L:b';V.q='';go('stock')},goo:()=>{V.seg='orders';go('order')},
     gob:()=>{V.filter='all';V.q='';V.brand=String(id);V.sort='high';go('stock')},allb:()=>{V.allBrands=true;draw()},
@@ -612,7 +613,7 @@ document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,k=f.dataset.f,id=+f.dataset.id||null,v=Object.fromEntries(new FormData(f)),b=$('button:not([type=button])',f);
   guard(b,{
     setup:async()=>{const c={url:v.url.trim().replace(/\/(rest\/v1\/?)?$/,''),key:v.key.trim()},m=goodCfg(c);if(m)throw new Error(m);pref.set('cfg',JSON.stringify(c));cfg=c;history.replaceState(null,'',shareLink());await boot()},
-    login:async()=>{const{error}=await sb.auth.signInWithPassword({email:v.email.trim(),password:v.pw});if(error)throw new Error(/invalid login/i.test(error.message)?(pref.get('mail')?'パスワードが違います':'メールアドレスかパスワードが違います'):error.message);pref.set('mail',v.email.trim());await start()},
+    login:async()=>{const{error}=await sb.auth.signInWithPassword({email:v.email.trim(),password:v.pw});if(error)throw new Error(/invalid login/i.test(error.message)?(f.dataset.shop?'パスワードが違います':'メールアドレスかパスワードが違います'):error.message);await start()},
     unlock:async()=>unlock(v.pw),
     chpw:async()=>{
       if(v.p1!==v.p2)throw new Error('新しいパスワードが2つで違います');if(v.p1.length<8)throw new Error('8文字以上にしてください');if(v.p1===v.old)throw new Error('今と違うパスワードにしてください');
@@ -642,8 +643,9 @@ const page=h=>{$('#app').innerHTML=`<div class="wrap" style="padding-top:calc(40
 function screenSetup(){page(`<p class="mut">最初の1回だけ、お店のデータベースとつなぎます。</p><ol class="how"><li><a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase</a>でプロジェクトを作る（地域はTokyo）</li><li>「SQL Editor」に下のSQLを貼り付けて実行（確認が出たらそのまま実行）<br><button class="btn s" data-a="sql" style="margin-top:6px">SQLをコピー</button></li><li>「Authentication」の「Users」で、管理者用と店舗共通用の2人を追加（Auto Confirmをオン）</li><li>「SQL Editor」で次を実行（メールは実際のものに変更）<br><code style="font-size:13px;overflow-wrap:anywhere">select setup_members('管理者のメール','店舗共通のメール');</code></li><li>Project URLと公開用キーを下に貼る</li></ol>
   <form data-f="setup"><label>Project URL<input name="url" inputmode="url" required placeholder="https://xxxx.supabase.co" autocomplete="off"></label><label>公開用キー（publishable または anon）<input name="key" required autocomplete="off"></label><div class="acts"><button class="btn p w">接続する</button></div></form>`)}
 function screenLogin(other){
-  const m=other===true?'':pref.get('mail')||'';
-  page(`<p class="mut">${m?'パスワードを入れると開けます。':'メールアドレスとパスワードでログインしてください。次からはパスワードだけで開けます。'}</p><form data-f="login"><label ${m?'hidden':''}>メールアドレス<input name="email" type="email" autocomplete="username" required value="${esc(m)}"></label>${m?`<p class="t" style="margin:14px 0 0"><b>${esc(m)}</b></p>`:''}<label>パスワード<input name="pw" type="password" autocomplete="current-password" required></label><div class="acts"><button class="btn p w">${m?'開く':'ログイン'}</button></div></form>${m?'<div class="acts"><button class="btn w" data-a="othermail">別のメールアドレスを使う</button></div>':''}`);
+  try{localStorage.removeItem('flv_mail')}catch(e){}
+  const m=other===true?'':pref.get('shop')||'';
+  page(`<p class="mut">${m?'店舗共通用のパスワードを入れてください。':'メールアドレスとパスワードでログインしてください。次からはパスワードだけで開けます。'}</p><form data-f="login" ${m?'data-shop="1"':''}><label ${m?'hidden':''}>メールアドレス<input name="email" type="email" autocomplete="username" required value="${esc(m)}"></label><label>パスワード<input name="pw" type="password" autocomplete="current-password" required></label><div class="acts"><button class="btn p w">${m?'開く':'ログイン'}</button></div></form>${m?'<div class="acts"><button class="btn w" data-a="othermail">別のアカウントで開く</button></div>':''}`);
 }
 function screenFail(m){page(`<div class="note">${esc(m)}</div><div class="acts"><button class="btn p" onclick="location.reload()">もう一度試す</button><button class="btn" data-a="logout">ログアウト</button></div>`)}
 window.addEventListener('resize',()=>$('header.top')&&headH());
